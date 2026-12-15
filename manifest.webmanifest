@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "name": "Beat Byte · Interview Practice",
+  "short_name": "Beat Byte",
+  "description": "Orbital challenges, a local Python lab, and interview rehearsals for Amazon Leo SDE II practice.",
+  "lang": "en",
+  "display": "standalone",
+  "background_color": "#080e1b",
+  "theme_color": "#080e1b",
+  "icons": [
+    {"src": "assets/icon-192.png", "type": "image/png", "sizes": "192x192"},
+    {"src": "assets/icon-512.png", "type": "image/png", "sizes": "512x512"},
+    {"src": "assets/icon-maskable.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable"}
+  ]
+}

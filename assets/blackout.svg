@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <defs>
+    <linearGradient id="lid" x2=".6" y2="1"><stop stop-color="#fff4cc"/><stop offset=".5" stop-color="#ffbd5c"/><stop offset="1" stop-color="#de7434"/></linearGradient>
+    <linearGradient id="side" x1=".08" y1=".9" x2=".8" y2=".15"><stop stop-color="#4b5169"/><stop offset="1" stop-color="#181e42"/></linearGradient>
+    <linearGradient id="bolt" x2=".4" y2="1"><stop stop-color="#fffad8"/><stop offset=".6" stop-color="#ffcf53"/><stop offset="1" stop-color="#fd8422"/></linearGradient>
+    <g id="rack" stroke-linejoin="round">
+      <path d="m11 33 42-6 26 6v11q0 4-5 6L46 60q-5 2-10 0L15 51q-4-2-4-6Z" fill="url(#side)" stroke="#afb7d8" stroke-width="1.8"/>
+      <path d="m14 32 32-11q4-1 8 0l22 9q7 3 0 6L46 47q-5 2-10 0L14 38q-7-3 0-6Z" stroke="#fff4d0" stroke-width="2" fill="url(#lid)"/>
+      <path d="m20 33 30-10 18 8-28 10Z" fill="#ffd68b"/>
+      <path d="m21 33 29-9 14 6" stroke="#fff3c0" stroke-width="2"/>
+      <path d="M17 43v4m6-2v4m6-2v4" stroke="#a6b6d1" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="m49 52 8-3" stroke="#ffc86b" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <use href="#rack" y="23"/><use href="#rack" y="3"/>
+  <path d="M52 28 42 32 32 28l10-3" fill="#fff3c3"/>
+  <path d="M75 34 52 59h12l-8 23 28-30H71Z" stroke="#492419" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M75 34 52 59h12l-8 23 28-30H71Z" fill="url(#bolt)" stroke="#fff3aa" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

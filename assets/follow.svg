@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke-linejoin="round">
+ <defs>
+  <linearGradient id="reply" x1=".2" y1=".15" x2=".7" y2="1"><stop stop-color="#d8f5ff"/><stop offset=".46" stop-color="#80baff"/><stop offset="1" stop-color="#2e60da"/></linearGradient>
+  <linearGradient id="voice" x1=".4" y1="0" x2=".7" y2="1"><stop stop-color="white"/><stop offset=".58" stop-color="#e1eaff"/><stop offset="1" stop-color="#85a7da"/></linearGradient>
+  <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6dbdff"/><stop offset="1" stop-color="#2c408e"/></linearGradient>
+ </defs>
+ <g transform="rotate(-9 52 53)">
+  <path d="M47 20h25q13 0 13 13v17q0 11-11 12l-1 11-14-11H47q-12 0-12-12V33q0-13 12-13Z" fill="url(#reply)" stroke="#b5dbff" stroke-width="2.6"/>
+  <path d="M48 34h24m-24 8h15" stroke="#263b86" stroke-width="4" stroke-linecap="round"/>
+ </g>
+ <path d="M25 32h19q18 0 18 17v8q0 14-16 14H33L19 82l1-12Q9 67 9 56v-7q0-17 16-17Z" fill="url(#voice)" stroke="#283f78" stroke-width="4"/>
+ <path d="M25 31h19q18 0 18 17v8q0 14-16 14H33L19 81l1-12Q9 66 9 55v-7q0-17 16-17Z" fill="url(#voice)" stroke="#c8e1ff" stroke-width="2"/>
+ <path d="M22 49v5m7-10v14m7-19v22m7-16v11m7-8v5" stroke="url(#ring)" stroke-width="4.8" stroke-linecap="round"/>
+</svg>
