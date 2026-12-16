@@ -10,6 +10,10 @@ from playwright.sync_api import expect
 from test_app import BrowserCase, ROOT
 
 
+MOCK_SLOTS = {0: ["07"], 1: ["windows", "area"], 3: ["quiet", "pool"],
+              5: ["budget"], 6: ["plan"], 8: ["gate"]}
+
+
 class Exercises(BrowserCase):
     def run_solution(self, task, key):
         spec = self.specs[task]
@@ -50,9 +54,9 @@ class Exercises(BrowserCase):
                 expect(self.page.locator("#warning")).to_be_hidden()
         self.open("place")
         self.run_solution("baseline", "baseline")
-        mocks = {0: ["07"], 1: ["windows", "area"], 3: ["quiet", "pool"],
-                 5: ["budget"], 6: ["plan"], 8: ["gate"]}
-        for mock, problems in mocks.items():
+        self.open("place:repair")
+        self.run_solution("baseline", "repairBaseline")
+        for mock, problems in MOCK_SLOTS.items():
             self.open(f"exam:{mock}")
             self.action(f"beginMock:{mock}:0").click()
             for index, task in enumerate(problems):

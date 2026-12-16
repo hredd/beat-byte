@@ -23,7 +23,15 @@ Use Python 3.12 with Playwright for Python and Chromium. The tests prefer `CHROM
 python3 -B -m unittest discover -s tests -v
 ```
 
-The tests start a temporary loopback server and use disposable profiles with synthetic data. They exercise keyboard and history navigation, editing and recovery, placement, missions, challenge retries, Python checks, mock expiry, simultaneous tabs, and offline repair. No account or external API is required.
+The tests use temporary loopback servers, disposable browser profiles and synthetic data. They cover keyboard and history navigation, draft protection, import and export, placement, missions, daily study, mock interviews, Python grading and recovery after a failed save or damaged offline cache. No account or external API is required. Clipboard, service worker and offline checks use Chromium features.
+
+Run the release checks on their own for a quick review of the published content and packaged files.
+
+```sh
+python3 -B tests/test_release.py -v
+```
+
+These checks compare links, editor keys, mock problems, Signal Run results, launch paths under `/beat-byte/` and both offline file lists. They exercise invalid copies in memory to confirm broken links are detected. They leave the checkout unchanged and do not start the Python runtime.
 
 ## Extended Python and SQLite checks
 
@@ -31,4 +39,4 @@ The tests start a temporary loopback server and use disposable profiles with syn
 python3 -B tests/check_exercises.py
 ```
 
-Allow several minutes. This separate suite runs all bundled example solutions in the browser and executes their Python downloads in local CPython. Run it only on a trusted checkout. Python's `-I` flag isolates interpreter configuration and does not sandbox code. The suite uses the checked-in examples in fresh profiles. Never supply someone else's drafts or an imported backup to this runner.
+Allow several minutes. This separate suite runs all bundled example solutions in every lab, placement and mock editor in the browser and executes their Python downloads in local CPython. Run it only on a trusted checkout. Python's `-I` flag isolates interpreter configuration and does not sandbox code. The suite uses the checked-in examples in fresh profiles. Never supply someone else's drafts or an imported backup to this runner.

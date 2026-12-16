@@ -377,6 +377,12 @@ class BeatByte(BrowserCase):
         expect(self.field(STORY)).to_have_value("still here")
         self.action("settings").click()
         status = self.page.locator("#cacheState")
+        expect(status).to_contain_text("Lessons ready")
+        # The boot repair is verified automatically. Damage a different
+        # essential file to exercise the explicit repair action as well.
+        self.assertTrue(self.page.evaluate("""async () => (await caches.open(
+            (await caches.keys()).find(k=>k.includes(':app:')))).delete('assets/mark.svg')"""))
+        self.action("verifyCache").click()
         expect(status).to_contain_text("incomplete")
         self.action("repairCache").click()
         expect(status).to_contain_text("Lessons ready")

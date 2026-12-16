@@ -21,16 +21,33 @@ self.importScripts=(...scripts)=>{
 }
 // Loading the interpreter never requires a draft, tests or grading code.
 // Each worker accepts exactly one initialization and one explicit execution.
+const protocol=2
 self.onmessage=async({data})=>{
- if(data?.type!=='init')return
+ if(!data||typeof data.token!=='string')return
+ // The original single-message client understands errors with its own token.
+ // The following release used an unversioned but compatible init/run pair.
+ if(data.type!=='init'||(data.protocol!==undefined&&data.protocol!==protocol)){
+  self.onmessage=null
+  self.postMessage({type:'error',protocol,token:data.token,value:'Back up your work, reload this tab for the update, then press Run tests.'})
+  return
+ }
  self.onmessage=null
  const {token,sqlite}=data
  // A cached worker response can retain the original URL without its query.
  // Carry the cache-only requirement explicitly through initialization.
  preparing=data.cacheOnly===true
- const reply=(type,value)=>self.postMessage({type,value,token})
+ const reply=(type,value)=>self.postMessage({type,value,token,protocol})
+ // Pyodide starts several independent downloads before it awaits them.
+ // A missing file can reject early. End setup immediately so the editor
+ // can recheck its cache and offer a retry. No draft has been sent yet.
+ function setupFailed(event){
+  event?.preventDefault()
+  reply('error')
+  self.close()
+ }
+ self.addEventListener('unhandledrejection',setupFailed)
  try{
-  reply('progress','Loading local Python files…')
+  reply('progress','Loading files and setting up Python…')
   importScripts(base+'pyodide.js')
   const py=await loadPyodide({
    indexURL:base, fullStdLib:false, stdout:()=>{},stderr:()=>{},stdin:()=>null
@@ -43,6 +60,7 @@ self.onmessage=async({data})=>{
    await py.loadPackage('sqlite3',{messageCallback:()=>{},errorCallback:()=>{}})
    py.runPython('import sqlite3, tempfile, pathlib')
   }
+  self.removeEventListener('unhandledrejection',setupFailed)
   self.onmessage=({data:run})=>{
    if(run?.type!=='run'||run.token!==token)return
    self.onmessage=null
@@ -55,5 +73,5 @@ self.onmessage=async({data})=>{
    }catch{reply('error')}
   }
   reply('ready')
- }catch{reply('error')}
+ }catch{setupFailed()}
 }
