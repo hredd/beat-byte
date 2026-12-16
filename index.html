@@ -13,10 +13,16 @@
 <header id="bar"></header>
 <div id="warning" role="alert" hidden></div>
 <div id="toast" role="status" hidden></div>
-<main id="main" tabindex="-1"></main>
+<main id="main" tabindex="-1">
+  <section class="panel" id="loadFailure" role="alert" hidden>
+    <h1>Beat Byte couldn’t start</h1>
+    <p>Reconnect and retry to load the missing app file. Keep your browser data so your saved practice stays available.</p>
+    <button type="button" class="primary" onclick="location.reload()">Retry</button>
+  </section>
+</main>
 <div class="sr" role="status" id="announce" aria-live="polite" aria-atomic="true"></div>
 <dialog id="modal" aria-labelledby="modal-title"></dialog>
 <noscript>Enable JavaScript in your browser to play Beat Byte. No network account is required.</noscript>
-<script src="app.js"></script>
+<script src="app.js" onerror="document.getElementById('loadFailure').hidden=false"></script>
 </body>
 </html>

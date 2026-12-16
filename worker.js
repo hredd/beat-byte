@@ -4,40 +4,56 @@
 // Pyodide knows a public package mirror. Restrict the loader to the exact
 // local build files, even if one is missing. No network fallback to a CDN.
 const base=new URL('runtime/',self.location.href).href
+let preparing=false
 const allowed=new Set((["pyodide-lock.json","pyodide.asm.js","pyodide.asm.wasm","pyodide.js","python_stdlib.zip","sqlite3-1.0.0-cp312-cp312-pyodide_2024_0_wasm32.whl"]).map(name=>base+name))
 const localFetch=self.fetch.bind(self)
 self.fetch=(file,init)=>{
  const url=new URL(file instanceof Request?file.url:file,self.location.href).href
  if(!allowed.has(url))return Promise.reject(new Error('This file is outside the bundled runtime.'))
- return localFetch(file,{...init,redirect:'error'})
+ // Preparation is allowed only from the verified cache. The service worker
+ // refuses a cache miss with this flag, even if the device is online.
+ return localFetch(preparing?url+'?prepare=1':file,{...init,redirect:'error'})
 }
 const localScript=self.importScripts.bind(self)
 self.importScripts=(...scripts)=>{
  if(scripts.some(file=>!allowed.has(new URL(file,self.location.href).href)))throw Error('Use the bundled scripts.')
- return localScript(...scripts)
+ return localScript(...scripts.map(file=>preparing?file+'?prepare=1':file))
 }
+// Loading the interpreter never requires a draft, tests or grading code.
+// Each worker accepts exactly one initialization and one explicit execution.
 self.onmessage=async({data})=>{
- const reply=(type,value)=>self.postMessage({type,value,token:data.token})
+ if(data?.type!=='init')return
+ self.onmessage=null
+ const {token,sqlite}=data
+ // A cached worker response can retain the original URL without its query.
+ // Carry the cache-only requirement explicitly through initialization.
+ preparing=data.cacheOnly===true
+ const reply=(type,value)=>self.postMessage({type,value,token})
  try{
   reply('progress','Loading local Python files…')
   importScripts(base+'pyodide.js')
   const py=await loadPyodide({
    indexURL:base, fullStdLib:false, stdout:()=>{},stderr:()=>{},stdin:()=>null
   })
-  if(data.spec.id==='inbox'){
+  // Charge standard library startup to loading, outside the learner's six
+  // seconds. The grader itself arrives only with the explicit run message.
+  py.runPython('import contextlib, copy, io, json, traceback, unittest')
+  if(sqlite){
    reply('progress','Opening SQLite in a temporary filesystem…')
-   try{
-    await py.loadPackage('sqlite3',{messageCallback:()=>{},errorCallback:()=>{}})
-    py.runPython('import sqlite3')
-   }catch{throw Error('The local SQLite extension is missing or incomplete. Reconnect and save Python + SQLite in Settings.')}
+   await py.loadPackage('sqlite3',{messageCallback:()=>{},errorCallback:()=>{}})
+   py.runPython('import sqlite3, tempfile, pathlib')
   }
-  py.globals.set('_spec_text',JSON.stringify(data.spec))
-  py.globals.set('_source_text',data.source)
-  py.runPython(data.grader)
-  reply('ready','Running '+data.spec.checks+' checks…')
-  const result=py.runPython('json.dumps(grade_python(_source_text, json.loads(_spec_text)))')
-  reply('result',JSON.parse(result))
- }catch(err){
-  reply('error',String(err.message||err).slice(-750))
- }
+  self.onmessage=({data:run})=>{
+   if(run?.type!=='run'||run.token!==token)return
+   self.onmessage=null
+   try{
+    py.globals.set('_spec_text',JSON.stringify(run.spec))
+    py.globals.set('_source_text',run.source)
+    py.runPython(run.grader)
+    const result=py.runPython('json.dumps(grade_python(_source_text, json.loads(_spec_text)))')
+    reply('result',JSON.parse(result))
+   }catch{reply('error')}
+  }
+  reply('ready')
+ }catch{reply('error')}
 }
